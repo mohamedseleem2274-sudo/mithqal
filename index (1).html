@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14231d">
+  <meta name="description" content="مثقال: أسعار الذهب في مصر، الجنيهات والسبائك وحاسبة زكاة الذهب">
+  <title>مثقال | أسعار الذهب في مصر</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="مِثقال">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+:root{--ink:#18231e;--muted:#64706a;--paper:#f7f4ec;--card:#fffdf8;--line:#e5ddcb;--gold:#b9821e;--gold2:#e7c36a;--deep:#14231d;--good:#176b4d;--warn:#8a4b08;--radius:18px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65}
+a{color:inherit}
+.hero{background:radial-gradient(circle at 85% -30%,#355244,transparent 55%),var(--deep);color:#fff8e7;padding:22px 18px 18px}
+.brand{max-width:760px;margin:auto;display:flex;align-items:center;gap:13px}
+.brand img{border-radius:15px}
+.brand h1{font-size:2.15rem;line-height:1;margin:0;color:var(--gold2)}
+.brand p{margin:4px 0 0;color:#d8dfd8}
+.brand button{margin-inline-start:auto;border:1px solid #6d7d72;background:transparent;color:#fff;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer}
+.brand button:disabled{opacity:.45}
+.status,.source{max-width:760px;margin:14px auto 0;font-size:.93rem}
+.status{color:#f0d48a}.source{margin-top:3px;color:#cbd4cc}.source a{color:#fff;font-weight:700}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;padding:9px 12px;background:rgba(247,244,236,.96);border-bottom:1px solid var(--line);scrollbar-width:none}
+nav a{white-space:nowrap;text-decoration:none;font-weight:700;font-size:.92rem;padding:6px 12px;border-radius:999px;background:#eee6d3}
+main{max-width:760px;margin:auto;padding:8px 16px 30px}
+section{padding:24px 0 6px;scroll-margin-top:58px}
+.section-head{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--gold2);padding-bottom:6px}
+.section-head h2{margin:0;font-size:1.45rem}.section-head span{color:var(--gold);font-weight:800;font-size:.9rem}
+.explain{color:#3d4942;margin:13px 2px}
+.cards{display:grid;gap:12px}
+.karat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 4px 18px rgba(60,45,10,.06)}
+.karat.featured{border:2px solid var(--gold2);background:linear-gradient(135deg,#fffaf0,#fff)}
+.karat h3{margin:0 0 10px;font-size:1.18rem}.karat h3 small{color:var(--gold);font-size:.78rem}
+.quote{display:grid;grid-template-columns:1fr;gap:10px}
+.quote div{background:#f3eee1;border-radius:13px;padding:10px 12px}
+.quote span{display:block;color:var(--muted);font-size:.86rem;font-weight:700}
+.quote strong{display:block;font-size:1.42rem;line-height:1.35;white-space:nowrap}
+.quote small{font-size:.75rem;color:var(--muted)}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:14px;font-size:.96rem}
+th,td{padding:12px 11px;text-align:right;border-bottom:1px solid #eee6d6;vertical-align:top}
+th{background:#efe7d3;font-size:.86rem}tr:last-child td{border-bottom:0}
+td.money{font-weight:800;white-space:nowrap}
+.tag{display:inline-block;font-size:.72rem;font-weight:800;color:var(--warn);background:#f7e8c9;border-radius:999px;padding:1px 7px}
+.tag.direct{color:var(--good);background:#dcefe4}
+.note{color:var(--muted);font-size:.9rem;margin:12px 2px}
+.alert{margin-top:18px;background:#fff0d6;border:1px solid #e5bd6a;color:#6d3d05;border-radius:14px;padding:13px 15px;font-weight:700}
+.empty{color:var(--muted)}
+.tool,.result{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:14px}
+.tool h3{margin:0 0 12px}
+.fields{display:grid;grid-template-columns:1.5fr 1fr;gap:10px}
+.zakat-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{font-weight:700;font-size:.92rem}
+input[type=number],select{display:block;width:100%;margin-top:5px;padding:12px;border:1px solid #cfc4a8;border-radius:12px;background:#fff;font:inherit;font-size:1.05rem;color:var(--ink)}
+input:focus,select:focus{outline:3px solid #ead28f;border-color:var(--gold)}
+output{display:block;margin-top:13px;background:#eef5ef;border-radius:12px;padding:12px;font-weight:700}
+output strong{font-size:1.25rem;color:var(--good)}
+.check{display:flex;gap:9px;align-items:flex-start;margin:15px 2px}
+.check input{width:21px;height:21px;accent-color:var(--good);flex:0 0 auto}
+.result .big{font-size:1.35rem;font-weight:900;color:var(--good)}
+.result ul{margin:8px 0;padding-inline-start:20px}
+details{margin-top:16px;background:#efe9da;border-radius:14px;padding:13px 16px}
+summary{font-weight:900;cursor:pointer}
+footer{background:var(--deep);color:#dbe2dc;padding:24px 18px 34px;font-size:.92rem}
+footer p{max-width:760px;margin:5px auto}footer a{color:var(--gold2)}
+@media(min-width:640px){.cards{grid-template-columns:repeat(3,1fr)}.karat.featured{order:-1}.quote{grid-template-columns:1fr}.zakat-fields{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:390px){th,td{padding:10px 7px;font-size:.9rem}.quote strong{font-size:1.22rem}}
+td.breakdown{white-space:nowrap;font-size:.9rem}td.breakdown strong{color:var(--good)}
+.about{max-width:760px;margin:22px auto 0;padding-top:16px;border-top:1px solid #355244}.about p{margin:4px 0}
+.install{max-width:760px;margin:12px auto 0}.install button{border:1px solid var(--gold2);background:var(--gold2);color:var(--deep);border-radius:999px;padding:8px 16px;font:inherit;font-weight:800;cursor:pointer}.install p{margin:9px 2px 0;color:#fff8e7;font-size:.93rem}
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="brand">
+      <img src="icon-192.png" alt="" width="54" height="54">
+      <div>
+        <h1>مِثقال</h1>
+        <p>سعر الذهب في مصر، ببساطة</p>
+      </div>
+      <button id="refresh" type="button" aria-label="تحديث الأسعار">تحديث</button>
+    </div>
+    <div id="status" class="status" role="status" aria-live="polite">بنجيب آخر أسعار مصرية…</div>
+    <div class="install" id="install" hidden>
+      <button id="install-button" type="button">حط مثقال على شاشتك</button>
+      <p id="install-help" hidden></p>
+    </div>
+  </header>
+
+  <nav aria-label="أقسام التطبيق">
+    <a href="#prices">الأعيرة</a><a href="#world">الأونصة والدولار</a><a href="#coins">الجنيهات</a><a href="#bars">السبائك</a><a href="#tools">المشغولات</a><a href="#zakat">الزكاة</a>
+  </nav>
+
+  <main>
+    <div id="alert" class="alert" hidden></div>
+
+    <section id="prices" aria-labelledby="prices-title">
+      <div class="section-head"><h2 id="prices-title">أسعار الجرام في مصر</h2></div>
+      <div id="karat-cards" class="cards"><p class="empty">لسه بنحمّل الأسعار…</p></div>
+    </section>
+
+    <section id="world" aria-labelledby="world-title">
+      <div class="section-head"><h2 id="world-title">الأونصة العالمية والدولار</h2></div>
+      <div id="world-cards" class="cards"><p class="empty">لسه بنحمّل الأونصة والدولار…</p></div>
+    </section>
+
+    <section id="coins" aria-labelledby="coins-title">
+      <div class="section-head"><h2 id="coins-title">الجنيهات الذهب</h2><span>شامل مصنعية BTC</span></div>
+      <div id="coin-table"></div>
+    </section>
+
+    <section id="bars" aria-labelledby="bars-title">
+      <div class="section-head"><h2 id="bars-title">السبائك</h2><span>شامل مصنعية BTC</span></div>
+      <div id="bar-table"></div>
+    </section>
+
+    <section id="tools" aria-labelledby="tools-title">
+      <div class="section-head"><h2 id="tools-title">المشغولات</h2><span>مصنعية 5%</span></div>
+      <div class="tool">
+        <h3>حاسبة المشغولات</h3>
+        <div id="jewellery-per-gram" class="note"></div>
+        <div class="fields">
+          <label>الوزن بالجرام<input id="jewellery-grams" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مثال: 10"></label>
+          <label>العيار<select id="jewellery-karat"><option value="k21">21</option><option value="k24">24</option><option value="k18">18</option></select></label>
+        </div>
+        <output id="jewellery-result">اكتب الوزن وهيظهر الحساب.</output>
+      </div>
+      <div class="tool">
+        <h3>معايا مبلغ، يجيب كام جرام مشغولات؟</h3>
+        <div class="fields">
+          <label>المبلغ بالجنيه<input id="budget" type="number" min="0" step="1" inputmode="decimal" placeholder="مثال: 50000"></label>
+          <label>العيار<select id="budget-karat"><option value="k21">21</option><option value="k24">24</option><option value="k18">18</option></select></label>
+        </div>
+        <output id="budget-result">اكتب المبلغ وهيظهر الحساب.</output>
+      </div>
+    </section>
+
+    <section id="zakat" aria-labelledby="zakat-title">
+      <div class="section-head"><h2 id="zakat-title">حاسبة زكاة الذهب</h2><span>2.5%</span></div>
+      <div class="zakat-fields">
+        <label>عيار 24<input data-zakat="24" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
+        <label>عيار 21<input data-zakat="21" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
+        <label>عيار 18<input data-zakat="18" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
+        <label>عيار 14<input data-zakat="14" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
+      </div>
+      <label class="check"><input id="hawl" type="checkbox"> عدّى على الذهب ده حول هجري كامل وهو بالغ النصاب</label>
+      <div id="zakat-result" class="result" aria-live="polite">اكتب الوزن وهيظهر الحساب خطوة خطوة.</div>
+
+      <details>
+        <summary>إزاي بنحسبها؟</summary>
+        <ol>
+          <li>كل عيار بيتحوّل لذهب خالص: الوزن × العيار ÷ 24. يعني 100 جرام عيار 21 فيهم 87.5 جرام خالص.</li>
+          <li>النصاب <strong>85 جرام ذهب خالص</strong>، وهو 20 مثقالًا × 4.25 جرام.</li>
+          <li>لو بلغ النصاب وعدّى عليه حول هجري كامل، الزكاة ربع العشر: <strong>2.5%</strong>.</li>
+          <li>القيمة بالفلوس بنحسبها بسعر جرام عيار 24 الظاهر في التطبيق، من غير مصنعية. العبرة بسعر يوم وجوب الزكاة، مش يوم ما اشتريت.</li>
+        </ol>
+        <p class="note">تنبيه: ذهب الزينة الملبوس فيه خلاف معروف بين أهل العلم، وفيه شروط تانية زي الدين والحاجة الأصلية. الحاسبة دي للحساب بس، مش فتوى، فارجع لأهل العلم في حالتك قبل ما تخرج.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="about">
+      <p>مجوهرات مكة المكرمة — القوصية، أسيوط</p>
+    </div>
+  </footer>
+
+  <script>
+"use strict";
+/* مثقال — منطق الأسعار والحسابات، منفصل عشان يختبر لوحده.
+   المصدر: صفحة أسعار iSagha العامة (انظر README لأساس الاستخدام وحدوده).
+   بنعرض سعرًا واحدًا بس لكل بند. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  root.MithqalCalc = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  const NISAB_PURE_GRAMS = 85; // 20 مثقالًا × 4.25 جرام، ذهب خالص
+  const TROY_OUNCE_GRAMS = 31.1035;
+  const MAKING_RATE = 0.05; // مصنعية 5% من قيمة الذهب، في المشغولات بس
+
+  const validQuote = (q) => q && Number.isFinite(q.buy) && Number.isFinite(q.sell) && q.buy > 0 && q.sell >= q.buy;
+  const stripTags = (s) => s.replace(/<[^>]*>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/\s+/g, " ").trim();
+  const firstNumber = (s) => {
+    const m = stripTags(s).replace(/,/g, "").match(/-?\d+(?:\.\d+)?/);
+    return m ? Number(m[0]) : NaN;
+  };
+
+  /* قراءة صفوف جدول الأسعار المعلن فقط، والفشل الصريح لو الشكل اتغيّر:
+     كل صف data-testid="prices-row" وdata-unit، وأعمدته:
+     البند، بيع التاجر للعميل، الفجوة، شراء التاجر من العميل، ...
+     بنشترط الأعيرة 24 و21 و18 والجنيه مع بعض، وأسعارًا موجبة متسقة،
+     ووقت آخر تحديث معلنًا في الصفحة؛ غير كده null بدل رقم ملفّق. */
+  function parsePrices(html) {
+    if (typeof html !== "string") return null;
+    const rows = {};
+    for (const m of html.matchAll(/<tr\b[^>]*data-testid="prices-row"[^>]*data-unit="([^"]+)"[^>]*>([\s\S]*?)<\/tr>/g)) {
+      const cells = [...m[2].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map((c) => c[1]);
+      if (cells.length >= 4) rows[m[1]] = { sell: firstNumber(cells[1]), buy: firstNumber(cells[3]) };
+    }
+    const quotes = { k24: rows["24"], k21: rows["21"], k18: rows["18"], pound: rows.pound };
+    if (!Object.values(quotes).every(validQuote)) return null;
+    // فحص اتساق يمسك أي انزلاق أعمدة: ترتيب الأعيرة، والجنيه قريب من 8 جرام عيار 21
+    if (!(quotes.k24.sell > quotes.k21.sell && quotes.k21.sell > quotes.k18.sell)) return null;
+    if (Math.abs(quotes.pound.sell - quotes.k21.sell * 8) > quotes.k21.sell * 8 * 0.05) return null;
+    const t = html.match(/<time\b[^>]*datetime="([^"]+)"[^>]*data-testid="prices-updated"/)
+      || html.match(/<time\b[^>]*data-testid="prices-updated"[^>]*datetime="([^"]+)"/);
+    if (!t || !Number.isFinite(Date.parse(t[1]))) return null;
+    // الأونصة العالمية للعرض بس، اختيارية: غيابها ما يوقفش أسعار مصر،
+    // ومش بنحسب منها سعر صاغة أبدًا.
+    const ounce = validQuote(rows.ounce) ? rows.ounce : null;
+    return { poundDirect: true, quotes, ounce, observedAt: [t[1]], sourceStale: false, generatedAt: null };
+  }
+
+  /* الدولار من صفحة عملات المصدر نفسه. الصف مسمّى داخليًا عندهم
+     dollar_central_bank، لكن عناوين الجدول الظاهرة مش رقم المركزي الدقيق،
+     ورقمه في فحص 2026-12-12 طابق بنوكًا كبرى لا رقم المركزي الدقيق؛
+     عشان كده الواجهة بتسميه السعر المعلن عند المصدر، مش رسمي ولا بنك بعينه.
+     أعمدة العملات: العملة، بيع، شراء، ... (من غير عمود فجوة). */
+  function parseDollar(html) {
+    if (typeof html !== "string") return null;
+    const m = html.match(/<tr\b[^>]*data-testid="prices-row"[^>]*data-unit="dollar_central_bank"[^>]*>([\s\S]*?)<\/tr>/);
+    const t = html.match(/<time\b[^>]*datetime="([^"]+)"[^>]*data-testid="prices-updated"/)
+      || html.match(/<time\b[^>]*data-testid="prices-updated"[^>]*datetime="([^"]+)"/);
+    if (!m || !t || !Number.isFinite(Date.parse(t[1]))) return null;
+    const cells = [...m[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map((x) => x[1]);
+    if (cells.length < 3) return null;
+    const quote = { sell: firstNumber(cells[1]), buy: firstNumber(cells[2]) };
+    return validQuote(quote) ? { ...quote, observedAt: t[1] } : null;
+  }
+
+  const scale = (quote, factor) => ({ buy: quote.buy * factor, sell: quote.sell * factor });
+  // تفصيل المشغولات: الخام، والمصنعية 5% منه، والإجمالي. الدمغة والضريبة برّه.
+  const withMaking = (raw) => ({ raw, making: raw * MAKING_RATE, total: raw * (1 + MAKING_RATE) });
+  const jewellery = (grams, sellPrice) => withMaking(grams * sellPrice);
+  // مبلغ ثابت للمشغولات: الجرامات بعد خصم أثر المصنعية، مع تفصيل المبلغ نفسه
+  function gramsForBudget(budget, sellPrice) {
+    const raw = budget / (1 + MAKING_RATE);
+    return { grams: raw / sellPrice, raw, making: budget - raw, total: budget };
+  }
+
+  /* مصنعية BTC المعلنة للجرام، قائمة يوليو 2026 كما تحققنا منها في
+     2026-12-12 (انظر README للمصادر وحدود الدمغة والضريبة). أرقام ثابتة
+     في الكود: لو الشركة غيّرت قائمتها لازم تتحدّث هنا. */
+  const BTC_COIN_FEES = { 2: 87, 4: 82, 8: 77, 40: 64, 80: 62 };
+  const BTC_BAR_FEES = { 1: 187, 2.5: 112, 5: 87, 10: 84, 20: 82, 31.1: 81, 50: 79, 100: 77 };
+  const withBtcFee = (r, feePerGram) => {
+    const making = r.grams * feePerGram;
+    return { ...r, feePerGram, making, raw: r.quote.sell, value: r.quote.sell + making };
+  };
+
+  // الجنيه المصري 8 جرام عيار 21، مباشر من المصدر، والباقي محسوب منه بالتناسب،
+  // والسعر الظاهر شامل مصنعية BTC.
+  function coins(prices) {
+    return [
+      { label: "ربع جنيه", grams: 2, direct: false, quote: scale(prices.quotes.pound, 0.25) },
+      { label: "نص جنيه", grams: 4, direct: false, quote: scale(prices.quotes.pound, 0.5) },
+      { label: "جنيه ذهب", grams: 8, direct: prices.poundDirect, quote: prices.quotes.pound },
+      { label: "5 جنيهات", grams: 40, direct: false, quote: scale(prices.quotes.pound, 5) },
+      { label: "10 جنيهات", grams: 80, direct: false, quote: scale(prices.quotes.pound, 10) },
+    ].map((r) => withBtcFee(r, BTC_COIN_FEES[r.grams]));
+  }
+
+  // سبائك BTC عيار 24، والسعر الظاهر شامل المصنعية. أونصة BTC وزنها 31.1 جرام.
+  function bars(prices) {
+    return [1, 2.5, 5, 10, 20, 31.1, 50, 100].map((grams) => withBtcFee({
+      grams,
+      label: grams === 31.1 ? "أونصة (31.1 جرام)" : `${grams} جرام`,
+      quote: scale(prices.quotes.k24, grams),
+    }, BTC_BAR_FEES[grams]));
+  }
+
+  /* الزكاة على الذهب الخالص بس: النصاب 85 جرام خالص (20 مثقالًا × 4.25)،
+     والمقدار 2.5% بشرط الحول الهجري (الحول في الواجهة). مفيش مصنعية هنا. */
+  function zakat(gramsByKarat, purePrice) {
+    const parts = {};
+    let pure = 0;
+    for (const karat of [24, 21, 18, 14]) {
+      const grams = Math.max(0, Number(gramsByKarat[karat]) || 0);
+      parts[karat] = grams * karat / 24;
+      pure += parts[karat];
+    }
+    const reached = pure >= NISAB_PURE_GRAMS;
+    const zakatGrams = reached ? pure * 0.025 : 0;
+    return {
+      parts, pureGrams: pure, nisab: NISAB_PURE_GRAMS, reached,
+      shortBy: Math.max(0, NISAB_PURE_GRAMS - pure),
+      zakatGrams,
+      value: Number.isFinite(purePrice) ? pure * purePrice : null,
+      zakatMoney: Number.isFinite(purePrice) ? zakatGrams * purePrice : null,
+      priceUsed: purePrice ?? null,
+    };
+  }
+
+  return { NISAB_PURE_GRAMS, TROY_OUNCE_GRAMS, MAKING_RATE, BTC_COIN_FEES, BTC_BAR_FEES, parsePrices, parseDollar, coins, bars, zakat, scale, withMaking, jewellery, gramsForBudget };
+});
+</script>
+  <script>
+"use strict";
+const API = "https://market.isagha.com/prices";
+const CURRENCIES_API = "https://market.isagha.com/prices/currencies";
+const POLL_MS = 600_000; // كل 10 دقائق بس وهو ظاهر، معدل محترم لصفحة عامة
+const TIMEOUT_MS = 12_000;
+const CACHE_KEY = "mithqal-last-egyptian-prices-v2";
+const C = window.MithqalCalc;
+
+/* آخر لقطة حقيقية موثقة بوقتها، عشان الأسعار تظهر على طول حتى لو
+   معاينة المرفقات منعت الجلب الخارجي أو النت بطيء. الجلب الحي في الخلفية
+   بيستبدلها أول ما ينجح. الذهب والأونصة من صفحة الذهب بتوقيت
+   2026-12-11 23:58:42 مصر، والدولار من صفحة العملات 23:40:54. */
+const SNAPSHOT_PRICES = {
+  poundDirect: true,
+  quotes: {
+    k24: { sell: 6800, buy: 6742.75 },
+    k21: { sell: 5950, buy: 5900 },
+    k18: { sell: 5100, buy: 5057.25 },
+    pound: { sell: 47600, buy: 47200 },
+  },
+  ounce: { sell: 3732.04, buy: 3731.09 },
+  observedAt: ["2026-12-11T23:58:42+02:00"],
+  sourceStale: false, generatedAt: null,
+};
+const SNAPSHOT_DOLLAR = { sell: 54.29, buy: 54.19, observedAt: "2026-12-11T23:40:54+02:00" };
+
+let prices = SNAPSHOT_PRICES;
+let dollar = SNAPSHOT_DOLLAR;
+let lastFetchAt = 0;
+let loading = false;
+
+// لو فيه أسعار حقيقية محفوظة أحدث من اللقطة، نبدأ بيها
+try {
+  const cached = JSON.parse(localStorage.getItem(CACHE_KEY));
+  if (cached?.quotes && cached?.observedAt &&
+      Date.parse(cached.observedAt[0]) > Date.parse(SNAPSHOT_PRICES.observedAt[0])) prices = cached;
+} catch {}
+
+const $ = (s) => document.querySelector(s);
+const money = (n) => new Intl.NumberFormat("ar-EG-u-nu-latn", { maximumFractionDigits: 0 }).format(Math.round(n));
+const moneyExact = (n) => new Intl.NumberFormat("ar-EG-u-nu-latn", { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n);
+const num = (n, d = 2) => new Intl.NumberFormat("ar-EG-u-nu-latn", { maximumFractionDigits: d }).format(n);
+const when = (iso) => new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
+  timeZone: "Africa/Cairo", weekday: "long", day: "numeric", month: "long",
+  hour: "numeric", minute: "2-digit",
+}).format(new Date(iso));
+
+function showAlert(text) {
+  const el = $("#alert");
+  el.textContent = text || "";
+  el.hidden = !text;
+}
+
+function priceHtml(value, unit) {
+  return `<div class="quote"><div><strong>${moneyExact(value)}</strong><small>${unit}</small></div></div>`;
+}
+
+function table(rows) {
+  return `<table><thead><tr><th>القطعة</th><th>المصنعية</th><th>السعر</th></tr></thead>
+  <tbody>${rows.map((r) => `<tr><td>${r.label}${r.tag ? `<br><span class="tag ${r.direct ? "direct" : ""}">${r.tag}</span>` : ""}</td>
+  <td>${money(r.making)} ج</td><td class="money">${money(r.value)} ج</td></tr>`).join("")}</tbody></table>`;
+}
+
+function renderWorld() {
+  const ounce = prices?.ounce;
+  const card = (title, body) => `<article class="karat"><h3>${title}</h3>${body}</article>`;
+  $("#world-cards").innerHTML =
+    card("الأونصة العالمية <small>XAU/USD</small>", ounce
+      ? `${priceHtml(ounce.sell, "دولار للأونصة")}`
+      : `<p class="empty">سعر الأونصة مش متاح دلوقتي.</p>`) +
+    card("الدولار قدام الجنيه", dollar
+      ? `${priceHtml(dollar.sell, "جنيه")}`
+      : `<p class="empty">سعر الدولار مش متاح دلوقتي.</p>`);
+}
+
+function render() {
+  const q = prices.quotes;
+  $("#karat-cards").innerHTML = [
+    ["عيار 21", "", q.k21, true],
+    ["عيار 24", "", q.k24, false],
+    ["عيار 18", "", q.k18, false],
+  ].map(([title, sub, quote, featured]) =>
+    `<article class="karat ${featured ? "featured" : ""}"><h3>${title} ${sub ? `<small>${sub}</small>` : ""}</h3>${priceHtml(quote.sell, "جنيه للجرام")}</article>`
+  ).join("");
+
+  $("#coin-table").innerHTML = table(C.coins(prices).map((r) => ({
+    ...r, label: `${r.label}<br><small>${num(r.grams)} جرام</small>`,
+    
+  })));
+  $("#bar-table").innerHTML = table(C.bars(prices));
+
+  delete $("#status").dataset.throttleNote;
+  $("#status").textContent = `آخر تحديث للأسعار: ${when(prices.observedAt[0])}`;
+  renderWorld();
+  updateTools();
+  updateZakat();
+}
+
+async function fetchText(url) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { signal: ctl.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.text();
+  } finally { clearTimeout(timer); }
+}
+
+async function load({ manual = false } = {}) {
+  if (loading) return;
+  if (manual && lastFetchAt && Date.now() - lastFetchAt < POLL_MS) {
+    if (!$("#status").dataset.throttleNote) {
+      
+      $("#status").dataset.throttleNote = "1";
+    }
+    return;
+  }
+  loading = true;
+  $("#refresh").disabled = true;
+  // الذهب والدولار بالتوازي؛ كل واحد بيحدّث شاشته أول ما يوصل،
+  // وفشل أي واحد ما يمسحش اللي ظاهر أبدًا.
+  const gold = fetchText(API).then((html) => {
+    const selected = C.parsePrices(html);
+    if (!selected) throw new Error("UNREADABLE_SOURCE");
+    prices = selected;
+    lastFetchAt = Date.now();
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(prices)); } catch {}
+    render();
+    showAlert("");
+  });
+  const curr = fetchText(CURRENCIES_API).then((html) => {
+    const d = C.parseDollar(html);
+    if (d) { dollar = d; renderWorld(); }
+  }).catch(() => {});
+  try {
+    await gold;
+  } catch {
+    showAlert("");
+  }
+  await curr;
+  loading = false;
+  $("#refresh").disabled = false;
+}
+
+function updateTools() {
+  const q = prices.quotes;
+  $("#jewellery-per-gram").innerHTML =
+    "سعر جرام المشغولات بالمصنعية 5%: " +
+    [["21", q.k21], ["24", q.k24], ["18", q.k18]]
+      .map(([k, v]) => `عيار ${k} <strong>${money(C.jewellery(1, v.sell).total)} ج</strong>`).join(" • ");
+
+  const grams = Math.max(0, Number($("#jewellery-grams").value) || 0);
+  const jq = q[$("#jewellery-karat").value];
+  const out = $("#jewellery-result");
+  if (grams) {
+    const r = C.jewellery(grams, jq.sell);
+    out.innerHTML = `الإجمالي <strong>${money(r.total)} جنيه</strong><br><small>قيمة الذهب: ${money(r.raw)} جنيه • المصنعية 5%: ${money(r.making)} جنيه. الدمغة والضريبة برّه الحساب.</small>`;
+  } else out.textContent = "اكتب الوزن وهيظهر الحساب.";
+
+  const budget = Math.max(0, Number($("#budget").value) || 0);
+  const bq = q[$("#budget-karat").value];
+  const budgetOut = $("#budget-result");
+  if (budget) {
+    const r = C.gramsForBudget(budget, bq.sell);
+    budgetOut.innerHTML = `حوالي <strong>${num(r.grams, 3)} جرام مشغولات</strong><br><small>قيمة الذهب: ${money(r.raw)} جنيه • المصنعية 5%: ${money(r.making)} جنيه • الإجمالي: ${money(r.total)} جنيه. الدمغة والضريبة برّه الحساب.</small>`;
+  } else budgetOut.textContent = "اكتب المبلغ وهيظهر الحساب.";
+}
+
+function updateZakat() {
+  const input = {};
+  document.querySelectorAll("[data-zakat]").forEach((el) => { input[el.dataset.zakat] = el.value; });
+  const z = C.zakat(input, prices.quotes.k24.sell);
+  const el = $("#zakat-result");
+  if (!z.pureGrams) { el.textContent = "اكتب الوزن وهيظهر الحساب خطوة خطوة."; return; }
+
+  const steps = Object.entries(z.parts).filter(([, v]) => v > 0)
+    .map(([k, v]) => `<li>عيار ${k}: ${num(Number(input[k]))} جرام × ${k} ÷ 24 = <strong>${num(v, 3)} جرام خالص</strong></li>`).join("");
+  let verdict;
+  if (!z.reached) {
+    verdict = `<p class="big">لسه ما بلغش النصاب</p><p>ناقصه ${num(z.shortBy, 3)} جرام خالص، فمفيش مقدار زكاة محسوب هنا.</p>`;
+  } else {
+    const moneyLine = `قيمتها بالسعر الظاهر: <strong>${money(z.zakatMoney)} جنيه</strong> (${num(z.zakatGrams, 3)} × ${moneyExact(z.priceUsed)} سعر جرام عيار 24).`;
+    verdict = $("#hawl").checked
+      ? `<p class="big">الزكاة: ${num(z.zakatGrams, 3)} جرام خالص</p><p>${moneyLine}</p>`
+      : `<p class="big">بلغ النصاب</p><p>لو عدّى عليه حول هجري كامل وهو بالغ النصاب، المقدار 2.5% = <strong>${num(z.zakatGrams, 3)} جرام خالص</strong>. ${moneyLine}</p>`;
+  }
+  el.innerHTML = `<ul>${steps}</ul><p>المجموع: <strong>${num(z.pureGrams, 3)} جرام خالص</strong> — النصاب: <strong>${num(z.nisab, 3)} جرام خالص</strong>.</p>${verdict}`;
+}
+
+document.querySelectorAll("input, select").forEach((el) => {
+  el.addEventListener("input", () => { updateTools(); updateZakat(); });
+  el.addEventListener("change", () => { updateTools(); updateZakat(); });
+});
+$("#refresh").addEventListener("click", () => load({ manual: true }));
+setInterval(() => { if (document.visibilityState === "visible") load(); }, POLL_MS);
+render(); // اللقطة على طول
+load();   // وبعدين التحديث الحي في الخلفية
+
+// زر إضافة مثقال للشاشة الرئيسية: بيختفي لو التطبيق مفتوح مثبّتًا،
+// ولو المتصفح ما ادّاناش نافذة تثبيت بيوري خطوات قصيرة حسب الموبايل.
+(() => {
+  const box = $("#install");
+  if (!box || !document.querySelector('link[rel="manifest"]')) return;
+  const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (installed) return;
+  box.hidden = false;
+  let promptEvent = null;
+  addEventListener("beforeinstallprompt", (event) => { event.preventDefault(); promptEvent = event; });
+  addEventListener("appinstalled", () => { box.hidden = true; promptEvent = null; });
+  $("#install-button").addEventListener("click", async () => {
+    if (promptEvent) {
+      const event = promptEvent; promptEvent = null;
+      event.prompt();
+      const choice = await event.userChoice.catch(() => null);
+      if (choice && choice.outcome === "accepted") box.hidden = true;
+      return;
+    }
+    const help = $("#install-help");
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    help.textContent = ios
+      ? "افتح الرابط في سفاري، ودوس زر المشاركة، وبعدين «إضافة إلى الشاشة الرئيسية»."
+      : "افتح الرابط في كروم، ودوس القائمة ⋮، وبعدين «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».";
+    help.hidden = false;
+  });
+})();
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>

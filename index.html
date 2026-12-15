@@ -26,8 +26,8 @@ a{color:inherit}
 .brand p{margin:4px 0 0;color:#d8dfd8}
 .brand button{margin-inline-start:auto;border:1px solid #6d7d72;background:transparent;color:#fff;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer}
 .brand button:disabled{opacity:.45}
-.status,.source{max-width:760px;margin:14px auto 0;font-size:.93rem}
-.status{color:#f0d48a}.source{margin-top:3px;color:#cbd4cc}.source a{color:#fff;font-weight:700}
+.source{max-width:760px;margin:14px auto 0;font-size:.93rem}
+.source{margin-top:3px;color:#cbd4cc}.source a{color:#fff;font-weight:700}
 nav{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;padding:9px 12px;background:rgba(247,244,236,.96);border-bottom:1px solid var(--line);scrollbar-width:none}
 nav a{white-space:nowrap;text-decoration:none;font-weight:700;font-size:.92rem;padding:6px 12px;border-radius:999px;background:#eee6d3}
 main{max-width:760px;margin:auto;padding:8px 16px 30px}
@@ -75,6 +75,19 @@ footer p{max-width:760px;margin:5px auto}footer a{color:var(--gold2)}
 td.breakdown{white-space:nowrap;font-size:.9rem}td.breakdown strong{color:var(--good)}
 .about{max-width:760px;margin:22px auto 0;padding-top:16px;border-top:1px solid #355244}.about p{margin:4px 0}
 .install{max-width:760px;margin:12px auto 0}.install button{border:1px solid var(--gold2);background:var(--gold2);color:var(--deep);border-radius:999px;padding:8px 16px;font:inherit;font-weight:800;cursor:pointer}.install p{margin:9px 2px 0;color:#fff8e7;font-size:.93rem}
+.making{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px}
+.making>span{font-weight:800}
+.making-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.making-buttons button{min-width:58px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:#eee6d3;color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.making-buttons button.selected{background:var(--deep);color:var(--gold2);border-color:var(--gold)}
+.making-buttons button:focus-visible{outline:3px solid #ead28f;outline-offset:2px}
+.making-custom{display:flex;gap:8px;align-items:stretch;width:100%}
+.making-custom[hidden]{display:none}
+.making-custom input[type=number]{flex:1;min-width:0;margin-top:0}
+.making-units{display:flex;gap:6px}
+.making-units button{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#eee6d3;color:var(--ink);font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
+.making-units button.selected{background:var(--deep);color:var(--gold2);border-color:var(--gold)}
+.making-units button:focus-visible{outline:3px solid #ead28f;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -87,7 +100,6 @@ td.breakdown{white-space:nowrap;font-size:.9rem}td.breakdown strong{color:var(--
       </div>
       <button id="refresh" type="button" aria-label="تحديث الأسعار">تحديث</button>
     </div>
-    <div id="status" class="status" role="status" aria-live="polite">بنجيب آخر أسعار مصرية…</div>
     <div class="install" id="install" hidden>
       <button id="install-button" type="button">حط مثقال على شاشتك</button>
       <p id="install-help" hidden></p>
@@ -122,7 +134,23 @@ td.breakdown{white-space:nowrap;font-size:.9rem}td.breakdown strong{color:var(--
     </section>
 
     <section id="tools" aria-labelledby="tools-title">
-      <div class="section-head"><h2 id="tools-title">المشغولات</h2><span>مصنعية 5%</span></div>
+      <div class="section-head"><h2 id="tools-title">المشغولات</h2></div>
+      <div class="making">
+        <span>المصنعية</span>
+        <div class="making-buttons" role="group" aria-label="نسبة المصنعية">
+          <button type="button" data-making="5" class="selected" aria-pressed="true">5%</button>
+          <button type="button" data-making="6" aria-pressed="false">6%</button>
+          <button type="button" data-making="7" aria-pressed="false">7%</button>
+          <button type="button" data-making="custom" aria-pressed="false">نسبة تانية</button>
+        </div>
+        <div class="making-custom" id="making-custom" hidden>
+          <input id="making-custom-value" type="number" min="0" step="0.01" inputmode="decimal" aria-label="المصنعية" placeholder="اكتب الرقم">
+          <div class="making-units" role="group" aria-label="وحدة المصنعية">
+            <button type="button" data-making-unit="percent" class="selected" aria-pressed="true">٪</button>
+            <button type="button" data-making-unit="egp" aria-pressed="false">جنيه للجرام</button>
+          </div>
+        </div>
+      </div>
       <div class="tool">
         <h3>حاسبة المشغولات</h3>
         <div id="jewellery-per-gram" class="note"></div>
@@ -184,7 +212,8 @@ td.breakdown{white-space:nowrap;font-size:.9rem}td.breakdown strong{color:var(--
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   const NISAB_PURE_GRAMS = 85; // 20 مثقالًا × 4.25 جرام، ذهب خالص
   const TROY_OUNCE_GRAMS = 31.1035;
-  const MAKING_RATE = 0.05; // مصنعية 5% من قيمة الذهب، في المشغولات بس
+  const MAKING_RATE = 0.05; // الافتراضي عند الفتح: مصنعية 5% من قيمة الذهب، في المشغولات بس
+  const DEFAULT_MAKING_PERCENT = 5;
 
   const validQuote = (q) => q && Number.isFinite(q.buy) && Number.isFinite(q.sell) && q.buy > 0 && q.sell >= q.buy;
   const stripTags = (s) => s.replace(/<[^>]*>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/\s+/g, " ").trim();
@@ -197,7 +226,7 @@ td.breakdown{white-space:nowrap;font-size:.9rem}td.breakdown strong{color:var(--
      كل صف data-testid="prices-row" وdata-unit، وأعمدته:
      البند، بيع التاجر للعميل، الفجوة، شراء التاجر من العميل، ...
      بنشترط الأعيرة 24 و21 و18 والجنيه مع بعض، وأسعارًا موجبة متسقة،
-     ووقت آخر تحديث معلنًا في الصفحة؛ غير كده null بدل رقم ملفّق. */
+     ووقت الأسعار معلنًا في الصفحة؛ غير كده null بدل رقم ملفّق. */
   function parsePrices(html) {
     if (typeof html !== "string") return null;
     const rows = {};
@@ -237,12 +266,45 @@ td.breakdown{white-space:nowrap;font-size:.9rem}td.breakdown strong{color:var(--
   }
 
   const scale = (quote, factor) => ({ buy: quote.buy * factor, sell: quote.sell * factor });
-  // تفصيل المشغولات: الخام، والمصنعية 5% منه، والإجمالي. الدمغة والضريبة برّه.
-  const withMaking = (raw) => ({ raw, making: raw * MAKING_RATE, total: raw * (1 + MAKING_RATE) });
-  const jewellery = (grams, sellPrice) => withMaking(grams * sellPrice);
+  // الأزرار الجاهزة 5 و6 و7%، و«نسبة تانية» بتقبل نسبة مئوية أو جنيه للجرام
+  const MAKING_PERCENTS = [5, 6, 7];
+  function normalizeMakingPercent(percent) {
+    const n = Number(percent);
+    return MAKING_PERCENTS.includes(n) ? n : DEFAULT_MAKING_PERCENT;
+  }
+  function normalizeMaking(choice = DEFAULT_MAKING_PERCENT) {
+    if (!choice || typeof choice !== "object") {
+      return { unit: "percent", value: normalizeMakingPercent(choice) };
+    }
+    const unit = choice.unit === "egp" ? "egp" : "percent";
+    const n = Number(choice.value);
+    // خانة فاضية أو رقم غير صالح أو سالب: صفر بهدوء، من غير NaN
+    return { unit, value: Number.isFinite(n) && n > 0 ? n : 0 };
+  }
+  // تفصيل المشغولات بالنسبة: الخام، والمصنعية، والإجمالي. الدمغة والضريبة برّه.
+  const withMaking = (raw, percent = DEFAULT_MAKING_PERCENT) => {
+    const choice = normalizeMaking(percent);
+    const making = raw * (choice.unit === "percent" ? choice.value / 100 : 0);
+    return { raw, making, total: raw + making };
+  };
+  function jewellery(grams, sellPrice, choice = DEFAULT_MAKING_PERCENT) {
+    const makingChoice = normalizeMaking(choice);
+    const raw = grams * sellPrice;
+    // الجنيه للجرام ثابت مهما كان العيار؛ النسبة من قيمة ذهب العيار المختار
+    const making = makingChoice.unit === "egp"
+      ? grams * makingChoice.value
+      : raw * makingChoice.value / 100;
+    return { raw, making, total: raw + making };
+  }
   // مبلغ ثابت للمشغولات: الجرامات بعد خصم أثر المصنعية، مع تفصيل المبلغ نفسه
-  function gramsForBudget(budget, sellPrice) {
-    const raw = budget / (1 + MAKING_RATE);
+  function gramsForBudget(budget, sellPrice, choice = DEFAULT_MAKING_PERCENT) {
+    const makingChoice = normalizeMaking(choice);
+    if (makingChoice.unit === "egp") {
+      const grams = budget / (sellPrice + makingChoice.value);
+      const raw = grams * sellPrice;
+      return { grams, raw, making: budget - raw, total: budget };
+    }
+    const raw = budget / (1 + makingChoice.value / 100);
     return { grams: raw / sellPrice, raw, making: budget - raw, total: budget };
   }
 
@@ -299,7 +361,7 @@ td.breakdown{white-space:nowrap;font-size:.9rem}td.breakdown strong{color:var(--
     };
   }
 
-  return { NISAB_PURE_GRAMS, TROY_OUNCE_GRAMS, MAKING_RATE, BTC_COIN_FEES, BTC_BAR_FEES, parsePrices, parseDollar, coins, bars, zakat, scale, withMaking, jewellery, gramsForBudget };
+  return { NISAB_PURE_GRAMS, TROY_OUNCE_GRAMS, MAKING_RATE, DEFAULT_MAKING_PERCENT, MAKING_PERCENTS, normalizeMakingPercent, normalizeMaking, BTC_COIN_FEES, BTC_BAR_FEES, parsePrices, parseDollar, coins, bars, zakat, scale, withMaking, jewellery, gramsForBudget };
 });
 </script>
   <script>
@@ -333,6 +395,8 @@ let prices = SNAPSHOT_PRICES;
 let dollar = SNAPSHOT_DOLLAR;
 let lastFetchAt = 0;
 let loading = false;
+let makingChoice = C.DEFAULT_MAKING_PERCENT; // بيفتح على 5%
+let makingCustomUnit = "percent";
 
 // لو فيه أسعار حقيقية محفوظة أحدث من اللقطة، نبدأ بيها
 try {
@@ -345,10 +409,6 @@ const $ = (s) => document.querySelector(s);
 const money = (n) => new Intl.NumberFormat("ar-EG-u-nu-latn", { maximumFractionDigits: 0 }).format(Math.round(n));
 const moneyExact = (n) => new Intl.NumberFormat("ar-EG-u-nu-latn", { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n);
 const num = (n, d = 2) => new Intl.NumberFormat("ar-EG-u-nu-latn", { maximumFractionDigits: d }).format(n);
-const when = (iso) => new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
-  timeZone: "Africa/Cairo", weekday: "long", day: "numeric", month: "long",
-  hour: "numeric", minute: "2-digit",
-}).format(new Date(iso));
 
 function showAlert(text) {
   const el = $("#alert");
@@ -394,8 +454,6 @@ function render() {
   })));
   $("#bar-table").innerHTML = table(C.bars(prices));
 
-  delete $("#status").dataset.throttleNote;
-  $("#status").textContent = `آخر تحديث للأسعار: ${when(prices.observedAt[0])}`;
   renderWorld();
   updateTools();
   updateZakat();
@@ -413,13 +471,7 @@ async function fetchText(url) {
 
 async function load({ manual = false } = {}) {
   if (loading) return;
-  if (manual && lastFetchAt && Date.now() - lastFetchAt < POLL_MS) {
-    if (!$("#status").dataset.throttleNote) {
-      
-      $("#status").dataset.throttleNote = "1";
-    }
-    return;
-  }
+  if (manual && lastFetchAt && Date.now() - lastFetchAt < POLL_MS) return;
   loading = true;
   $("#refresh").disabled = true;
   // الذهب والدولار بالتوازي؛ كل واحد بيحدّث شاشته أول ما يوصل،
@@ -447,27 +499,32 @@ async function load({ manual = false } = {}) {
   $("#refresh").disabled = false;
 }
 
+function makingLabel() {
+  const c = C.normalizeMaking(makingChoice);
+  return c.unit === "egp" ? `${num(c.value)} جنيه للجرام` : `${num(c.value)}%`;
+}
+
 function updateTools() {
   const q = prices.quotes;
   $("#jewellery-per-gram").innerHTML =
-    "سعر جرام المشغولات بالمصنعية 5%: " +
+    `سعر جرام المشغولات بالمصنعية ${makingLabel()}: ` +
     [["21", q.k21], ["24", q.k24], ["18", q.k18]]
-      .map(([k, v]) => `عيار ${k} <strong>${money(C.jewellery(1, v.sell).total)} ج</strong>`).join(" • ");
+      .map(([k, v]) => `عيار ${k} <strong>${money(C.jewellery(1, v.sell, makingChoice).total)} ج</strong>`).join(" • ");
 
   const grams = Math.max(0, Number($("#jewellery-grams").value) || 0);
   const jq = q[$("#jewellery-karat").value];
   const out = $("#jewellery-result");
   if (grams) {
-    const r = C.jewellery(grams, jq.sell);
-    out.innerHTML = `الإجمالي <strong>${money(r.total)} جنيه</strong><br><small>قيمة الذهب: ${money(r.raw)} جنيه • المصنعية 5%: ${money(r.making)} جنيه. الدمغة والضريبة برّه الحساب.</small>`;
+    const r = C.jewellery(grams, jq.sell, makingChoice);
+    out.innerHTML = `الإجمالي <strong>${money(r.total)} جنيه</strong><br><small>قيمة الذهب: ${money(r.raw)} جنيه • المصنعية ${makingLabel()}: ${money(r.making)} جنيه. الدمغة والضريبة برّه الحساب.</small>`;
   } else out.textContent = "اكتب الوزن وهيظهر الحساب.";
 
   const budget = Math.max(0, Number($("#budget").value) || 0);
   const bq = q[$("#budget-karat").value];
   const budgetOut = $("#budget-result");
   if (budget) {
-    const r = C.gramsForBudget(budget, bq.sell);
-    budgetOut.innerHTML = `حوالي <strong>${num(r.grams, 3)} جرام مشغولات</strong><br><small>قيمة الذهب: ${money(r.raw)} جنيه • المصنعية 5%: ${money(r.making)} جنيه • الإجمالي: ${money(r.total)} جنيه. الدمغة والضريبة برّه الحساب.</small>`;
+    const r = C.gramsForBudget(budget, bq.sell, makingChoice);
+    budgetOut.innerHTML = `حوالي <strong>${num(r.grams, 3)} جرام مشغولات</strong><br><small>قيمة الذهب: ${money(r.raw)} جنيه • المصنعية ${makingLabel()}: ${money(r.making)} جنيه • الإجمالي: ${money(r.total)} جنيه. الدمغة والضريبة برّه الحساب.</small>`;
   } else budgetOut.textContent = "اكتب المبلغ وهيظهر الحساب.";
 }
 
@@ -492,6 +549,40 @@ function updateZakat() {
   el.innerHTML = `<ul>${steps}</ul><p>المجموع: <strong>${num(z.pureGrams, 3)} جرام خالص</strong> — النصاب: <strong>${num(z.nisab, 3)} جرام خالص</strong>.</p>${verdict}`;
 }
 
+function applyCustomMaking() {
+  makingChoice = { unit: makingCustomUnit, value: $("#making-custom-value").value };
+  updateTools();
+}
+document.querySelectorAll("[data-making]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const custom = button.dataset.making === "custom";
+    document.querySelectorAll("[data-making]").forEach((b) => {
+      const selected = b === button;
+      b.classList.toggle("selected", selected);
+      b.setAttribute("aria-pressed", String(selected));
+    });
+    $("#making-custom").hidden = !custom;
+    if (custom) {
+      applyCustomMaking();
+      $("#making-custom-value").focus();
+    } else {
+      makingChoice = C.normalizeMakingPercent(button.dataset.making);
+      updateTools();
+    }
+  });
+});
+document.querySelectorAll("[data-making-unit]").forEach((button) => {
+  button.addEventListener("click", () => {
+    makingCustomUnit = button.dataset.makingUnit;
+    document.querySelectorAll("[data-making-unit]").forEach((b) => {
+      const selected = b === button;
+      b.classList.toggle("selected", selected);
+      b.setAttribute("aria-pressed", String(selected));
+    });
+    applyCustomMaking();
+  });
+});
+$("#making-custom-value").addEventListener("input", applyCustomMaking);
 document.querySelectorAll("input, select").forEach((el) => {
   el.addEventListener("input", () => { updateTools(); updateZakat(); });
   el.addEventListener("change", () => { updateTools(); updateZakat(); });

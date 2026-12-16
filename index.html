@@ -625,5 +625,21 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 </script>
+<script data-goatcounter="https://mithqal.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+<script>
+addEventListener("appinstalled", () => {
+  let tries = 0;
+  const timer = setInterval(() => {
+    tries++;
+    if (window.goatcounter && window.goatcounter.count) {
+      clearInterval(timer);
+      window.goatcounter.count({path: "mithqal-install", title: "Mithqal install", event: true, no_session: true});
+    } else if (tries >= 50) {
+      clearInterval(timer);
+    }
+  }, 100);
+});
+</script>
 </body>
 </html>

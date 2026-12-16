@@ -7,6 +7,7 @@
   <meta name="description" content="مثقال: أسعار الذهب في مصر، الجنيهات والسبائك وحاسبة زكاة الذهب">
   <title>مثقال | أسعار الذهب في مصر</title>
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://market.isagha.com" crossorigin>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="مِثقال">
@@ -368,42 +369,19 @@ td.breakdown{white-space:nowrap;font-size:.9rem}td.breakdown strong{color:var(--
 "use strict";
 const API = "https://market.isagha.com/prices";
 const CURRENCIES_API = "https://market.isagha.com/prices/currencies";
-const POLL_MS = 600_000; // كل 10 دقائق بس وهو ظاهر، معدل محترم لصفحة عامة
+const POLL_MS = 60_000; // كل دقيقة وهو ظاهر، عشان يلقط أي حركة بسرعة
 const TIMEOUT_MS = 12_000;
-const CACHE_KEY = "mithqal-last-egyptian-prices-v2";
 const C = window.MithqalCalc;
 
-/* آخر لقطة حقيقية موثقة بوقتها، عشان الأسعار تظهر على طول حتى لو
-   معاينة المرفقات منعت الجلب الخارجي أو النت بطيء. الجلب الحي في الخلفية
-   بيستبدلها أول ما ينجح. الذهب والأونصة من صفحة الذهب بتوقيت
-   2026-12-11 23:58:42 مصر، والدولار من صفحة العملات 23:40:54. */
-const SNAPSHOT_PRICES = {
-  poundDirect: true,
-  quotes: {
-    k24: { sell: 6800, buy: 6742.75 },
-    k21: { sell: 5950, buy: 5900 },
-    k18: { sell: 5100, buy: 5057.25 },
-    pound: { sell: 47600, buy: 47200 },
-  },
-  ounce: { sell: 3732.04, buy: 3731.09 },
-  observedAt: ["2026-12-11T23:58:42+02:00"],
-  sourceStale: false, generatedAt: null,
-};
-const SNAPSHOT_DOLLAR = { sell: 54.29, buy: 54.19, observedAt: "2026-12-11T23:40:54+02:00" };
-
-let prices = SNAPSHOT_PRICES;
-let dollar = SNAPSHOT_DOLLAR;
-let lastFetchAt = 0;
+/* مفيش أسعار مكتوبة في الكود ولا أسعار محفوظة على الموبايل.
+   الشاشة ما تعرضش رقم إلا لو وصل من المصدر في التحميل الحالي. */
+let prices = null;
+let dollar = null;
+let pricesUnavailable = false;
+let dollarUnavailable = false;
 let loading = false;
 let makingChoice = C.DEFAULT_MAKING_PERCENT; // بيفتح على 5%
 let makingCustomUnit = "percent";
-
-// لو فيه أسعار حقيقية محفوظة أحدث من اللقطة، نبدأ بيها
-try {
-  const cached = JSON.parse(localStorage.getItem(CACHE_KEY));
-  if (cached?.quotes && cached?.observedAt &&
-      Date.parse(cached.observedAt[0]) > Date.parse(SNAPSHOT_PRICES.observedAt[0])) prices = cached;
-} catch {}
 
 const $ = (s) => document.querySelector(s);
 const money = (n) => new Intl.NumberFormat("ar-EG-u-nu-latn", { maximumFractionDigits: 0 }).format(Math.round(n));
@@ -432,13 +410,23 @@ function renderWorld() {
   $("#world-cards").innerHTML =
     card("الأونصة العالمية <small>XAU/USD</small>", ounce
       ? `${priceHtml(ounce.sell, "دولار للأونصة")}`
-      : `<p class="empty">سعر الأونصة مش متاح دلوقتي.</p>`) +
+      : `<p class="empty">${prices || pricesUnavailable ? "سعر الأونصة مش متاح دلوقتي." : "لسه بنحمّل الأونصة…"}</p>`) +
     card("الدولار قدام الجنيه", dollar
       ? `${priceHtml(dollar.sell, "جنيه")}`
-      : `<p class="empty">سعر الدولار مش متاح دلوقتي.</p>`);
+      : `<p class="empty">${dollarUnavailable ? "سعر الدولار مش متاح دلوقتي." : "لسه بنحمّل الدولار…"}</p>`);
 }
 
 function render() {
+  if (!prices) {
+    const message = pricesUnavailable ? "الأسعار مش متاحة دلوقتي." : "لسه بنحمّل الأسعار…";
+    $("#karat-cards").innerHTML = `<p class="empty">${message}</p>`;
+    $("#coin-table").innerHTML = `<p class="empty">${message}</p>`;
+    $("#bar-table").innerHTML = `<p class="empty">${message}</p>`;
+    renderWorld();
+    updateTools();
+    updateZakat();
+    return;
+  }
   const q = prices.quotes;
   $("#karat-cards").innerHTML = [
     ["عيار 21", "", q.k21, true],
@@ -463,36 +451,44 @@ async function fetchText(url) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
   try {
-    const res = await fetch(url, { signal: ctl.signal });
+    const res = await fetch(url, { signal: ctl.signal, cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.text();
   } finally { clearTimeout(timer); }
 }
 
-async function load({ manual = false } = {}) {
+async function load() {
   if (loading) return;
-  if (manual && lastFetchAt && Date.now() - lastFetchAt < POLL_MS) return;
   loading = true;
   $("#refresh").disabled = true;
-  // الذهب والدولار بالتوازي؛ كل واحد بيحدّث شاشته أول ما يوصل،
-  // وفشل أي واحد ما يمسحش اللي ظاهر أبدًا.
+  // الذهب والدولار بالتوازي؛ كل واحد بيحدّث شاشته أول ما يوصل.
+  // لو أي واحد فشل نمسح رقمه، وما نسيبش سعر قديم ظاهر.
   const gold = fetchText(API).then((html) => {
     const selected = C.parsePrices(html);
     if (!selected) throw new Error("UNREADABLE_SOURCE");
     prices = selected;
-    lastFetchAt = Date.now();
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify(prices)); } catch {}
+    pricesUnavailable = false;
     render();
     showAlert("");
   });
   const curr = fetchText(CURRENCIES_API).then((html) => {
     const d = C.parseDollar(html);
-    if (d) { dollar = d; renderWorld(); }
-  }).catch(() => {});
+    if (!d) throw new Error("UNREADABLE_SOURCE");
+    dollar = d;
+    dollarUnavailable = false;
+    renderWorld();
+  }).catch(() => {
+    dollar = null;
+    dollarUnavailable = true;
+    renderWorld();
+  });
   try {
     await gold;
   } catch {
-    showAlert("");
+    prices = null;
+    pricesUnavailable = true;
+    render();
+    showAlert("الأسعار مش متاحة دلوقتي. جرّب تاني كمان شوية.");
   }
   await curr;
   loading = false;
@@ -505,6 +501,13 @@ function makingLabel() {
 }
 
 function updateTools() {
+  if (!prices) {
+    const message = pricesUnavailable ? "الأسعار مش متاحة دلوقتي." : "لسه بنحمّل الأسعار…";
+    $("#jewellery-per-gram").textContent = message;
+    $("#jewellery-result").textContent = message;
+    $("#budget-result").textContent = message;
+    return;
+  }
   const q = prices.quotes;
   $("#jewellery-per-gram").innerHTML =
     `سعر جرام المشغولات بالمصنعية ${makingLabel()}: ` +
@@ -531,7 +534,7 @@ function updateTools() {
 function updateZakat() {
   const input = {};
   document.querySelectorAll("[data-zakat]").forEach((el) => { input[el.dataset.zakat] = el.value; });
-  const z = C.zakat(input, prices.quotes.k24.sell);
+  const z = C.zakat(input, prices?.quotes.k24.sell);
   const el = $("#zakat-result");
   if (!z.pureGrams) { el.textContent = "اكتب الوزن وهيظهر الحساب خطوة خطوة."; return; }
 
@@ -541,10 +544,10 @@ function updateZakat() {
   if (!z.reached) {
     verdict = `<p class="big">لسه ما بلغش النصاب</p><p>ناقصه ${num(z.shortBy, 3)} جرام خالص، فمفيش مقدار زكاة محسوب هنا.</p>`;
   } else {
-    const moneyLine = `قيمتها بالسعر الظاهر: <strong>${money(z.zakatMoney)} جنيه</strong> (${num(z.zakatGrams, 3)} × ${moneyExact(z.priceUsed)} سعر جرام عيار 24).`;
+    const moneyLine = z.zakatMoney == null ? "" : `<p>قيمتها بالسعر الظاهر: <strong>${money(z.zakatMoney)} جنيه</strong> (${num(z.zakatGrams, 3)} × ${moneyExact(z.priceUsed)} سعر جرام عيار 24).</p>`;
     verdict = $("#hawl").checked
-      ? `<p class="big">الزكاة: ${num(z.zakatGrams, 3)} جرام خالص</p><p>${moneyLine}</p>`
-      : `<p class="big">بلغ النصاب</p><p>لو عدّى عليه حول هجري كامل وهو بالغ النصاب، المقدار 2.5% = <strong>${num(z.zakatGrams, 3)} جرام خالص</strong>. ${moneyLine}</p>`;
+      ? `<p class="big">الزكاة: ${num(z.zakatGrams, 3)} جرام خالص</p>${moneyLine}`
+      : `<p class="big">بلغ النصاب</p><p>لو عدّى عليه حول هجري كامل وهو بالغ النصاب، المقدار 2.5% = <strong>${num(z.zakatGrams, 3)} جرام خالص</strong>.</p>${moneyLine}`;
   }
   el.innerHTML = `<ul>${steps}</ul><p>المجموع: <strong>${num(z.pureGrams, 3)} جرام خالص</strong> — النصاب: <strong>${num(z.nisab, 3)} جرام خالص</strong>.</p>${verdict}`;
 }
@@ -587,10 +590,14 @@ document.querySelectorAll("input, select").forEach((el) => {
   el.addEventListener("input", () => { updateTools(); updateZakat(); });
   el.addEventListener("change", () => { updateTools(); updateZakat(); });
 });
-$("#refresh").addEventListener("click", () => load({ manual: true }));
+$("#refresh").addEventListener("click", load);
 setInterval(() => { if (document.visibilityState === "visible") load(); }, POLL_MS);
-render(); // اللقطة على طول
-load();   // وبعدين التحديث الحي في الخلفية
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") load();
+});
+addEventListener("online", load);
+render(); // من غير أي أسعار محفوظة
+load();   // الجلب الحي على طول
 
 // زر إضافة مثقال للشاشة الرئيسية: بيختفي لو التطبيق مفتوح مثبّتًا،
 // ولو المتصفح ما ادّاناش نافذة تثبيت بيوري خطوات قصيرة حسب الموبايل.
